@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulasi pemadam pabrik</title>
+<meta name="claude:search" content="Simulasi interaktif sistem pemadam kebakaran di sebuah pabrik. Klik ruangan pada denah untuk menyalakan api, lalu lihat detektor, panel alarm MCFA, sprinkler, deluge busa, gas FM-200, pompa jockey, elektrik dan diesel, tangki air, hidran dan damkar bekerja. Denah pabrik bergaya rambu keselamatan merah dengan panel kontrol, grafik tekanan dan log kejadian. Mirip latihan fire drill atau simulator fire protection system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e8e5de,#16181a);--pn:light-dark(#ffffff,#212528);--ink:light-dark(#1a1c1e,#ecebe6);--mut:light-dark(#5b5f64,#a3a8ad);
+--ln:light-dark(#d3cec3,#383d42);--fl:light-dark(#f7f5ef,#262a2e);--yard:light-dark(#dcd8cd,#1c1f22);--road:light-dark(#8e8b84,#34383c);
+--hot:light-dark(#fde3d8,#3b2521);--red:#d3261c;--redt:light-dark(#b01e15,#ff6a5e);--yel:#f2b705;--blu:light-dark(#1d6fd0,#4b93ea);
+--foam:light-dark(#9cc3ee,#c9def5);--run:light-dark(#16924a,#3cc674);--gas:light-dark(#b9c6d8,#5d6e86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:24px;margin-bottom:10px}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:auto}
+.top{background:var(--red);color:#fff;padding-block:clamp(18px,3vw,30px)}
+.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.hd p{margin:8px 0 0;max-width:62ch;color:#ffe9e6}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clk{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin-right:6px}
+button,select{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:2px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.top button{background:transparent;color:#fff;border-color:#ffffff88}
+.top button.on{background:#fff;color:var(--red);border-color:#fff}
+.steps{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.steps li{padding:8px 10px;border-radius:8px;background:var(--pn);color:var(--mut);font-weight:600;font-size:14px;line-height:1.25;border:2px solid transparent}
+.steps li.ok{color:var(--ink);border-color:var(--ink)}
+.steps li.now{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.sc span{font-weight:600;color:var(--mut);margin-right:4px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.card{background:var(--pn);border-radius:12px;padding:16px}
+.plan{padding:8px}
+.plan svg{display:block;width:100%;height:auto;cursor:crosshair;border-radius:8px}
+.hint{margin:8px 8px 4px;color:var(--mut);font-size:14px}
+aside{display:grid;gap:16px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:14px;background:var(--run);color:#fff;vertical-align:middle;margin-left:6px;font-family:Barlow,sans-serif}
+.pill.a{background:var(--red)}
+.mcfa.buzz{box-shadow:0 0 0 3px var(--red);animation:bz 1s steps(2) infinite}
+@keyframes bz{50%{box-shadow:0 0 0 3px transparent}}
+.zl{list-style:none;margin:0 0 12px;padding:0}
+.zl li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 10px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:15px;line-height:1.3}
+.zl small{grid-column:2;color:var(--mut);font-size:13px}
+.led{width:14px;height:14px;border-radius:50%;background:var(--run);margin-top:2px}
+.led.a{background:var(--red);animation:bl .6s steps(2) infinite}
+.led.f{background:var(--yel)}
+@keyframes bl{50%{opacity:.25}}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{flex:1 1 140px}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.big{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+.big b{font:700 40px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.big span{color:var(--mut);font-size:14px}
+.gauge{position:relative;height:64px;margin:6px 0 10px}
+.gauge .trk{position:absolute;left:0;right:0;top:22px;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--red) 0 55%,var(--yel) 55% 72%,var(--run) 72% 100%);opacity:.85}
+.gauge .pt{position:absolute;top:12px;width:4px;height:32px;margin-left:-2px;background:var(--ink);border-radius:2px;transition:left .2s}
+.gauge .mk{position:absolute;top:38px;font-size:13px;color:var(--mut);transform:translateX(-50%);white-space:nowrap;line-height:1.2;text-align:center}
+.gauge .mk::before{content:"";display:block;width:1px;height:6px;background:var(--mut);margin:0 auto 2px}
+.gauge .mk.up{top:0}.gauge .mk.up::before{display:none}
+.gauge .ax{position:absolute;top:0;font-size:13px;color:var(--mut)}
+.pumps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.pumps li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;background:var(--fl);font-size:15px}
+.pumps b{font-weight:700}
+.pumps .r b{color:var(--run)}.pumps .x b{color:var(--redt)}
+.bar{height:12px;border-radius:6px;background:var(--fl);overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%;background:var(--blu);width:0;transition:width .3s}
+.bar.ev i{background:var(--run)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.row span{color:var(--mut)}
+.flt label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:15px}
+.flt input{width:20px;height:20px;accent-color:var(--red)}
+.flt select{width:100%;margin-top:4px}
+.left{display:grid;gap:16px}
+.low{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+#tr{display:block;width:100%;height:240px}
+.lg{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto;font-size:15px}
+.lg li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--ln);line-height:1.35}
+.lg time{color:var(--mut);font-variant-numeric:tabular-nums}
+.lg .f{color:var(--redt);font-weight:600}.lg .a{font-weight:700}.lg .ok{color:var(--run);font-weight:600}
+.note{color:var(--mut);font-size:13px;margin:14px 0 0}
+.fk{transform-box:fill-box;transform-origin:50% 100%;animation:fk .32s ease-in-out infinite alternate}
+@keyframes fk{to{transform:scale(.88,1.16)}}
+.spr{transform-box:fill-box;transform-origin:center;animation:sp .9s linear infinite}
+@keyframes sp{from{transform:scale(.45);opacity:.75}to{transform:scale(1.25);opacity:.1}}
+@media(prefers-reduced-motion:reduce){.fk,.spr,.led.a,.mcfa.buzz{animation:none}}
+@media(max-width:960px){.main,.low{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+@media(max-width:640px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap hd">
+  <div>
+    <h1>Simulasi pemadam pabrik</h1>
+    <p>Klik salah satu ruangan di denah untuk menyalakan api. Amati detektor, panel alarm, sprinkler, pompa kebakaran dan tim tanggap darurat bekerja.</p>
+  </div>
+  <div class="ctl">
+    <span class="clk" id="clk">14:00:00</span>
+    <button id="run">Jeda</button>
+    <button data-sp="1" class="on">1×</button>
+    <button data-sp="5">5×</button>
+    <button data-sp="20">20×</button>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <ol class="steps" id="steps"></ol>
+  <div class="sc" id="sc"><span>Skenario:</span></div>
+
+  <div class="main">
+    <div class="left">
+    <div class="card plan">
+      <svg id="plan" viewBox="0 0 1000 560" role="img" aria-label="Denah pabrik dengan zona, sprinkler, detektor, rumah pompa, tangki air dan hidran"></svg>
+      <p class="hint">Titik abu-abu = kepala sprinkler/nosel, lingkaran D = detektor, garis merah = pipa ring main, tiang merah di jalan = hidran.</p>
+    </div>
+    <div class="low">
+      <div class="card">
+        <h2>Tekanan dan aliran</h2>
+        <svg id="tr" aria-label="Grafik tekanan sistem dan aliran air selama 10 menit terakhir"></svg>
+      </div>
+      <div class="card">
+        <h2>Log kejadian</h2>
+        <ul class="lg" id="lg"></ul>
+      </div>
+    </div>
+    </div>
+
+    <aside>
+      <div class="card mcfa" id="mcfa">
+        <h2>Panel alarm (MCFA) <span class="pill" id="pill">Normal</span></h2>
+        <ul class="zl" id="zl"></ul>
+        <div class="btns">
+          <button id="bSil">Bisukan alarm</button>
+          <button id="bGen">Evakuasi umum</button>
+          <button id="bGas" disabled>Tahan pelepasan gas</button>
+          <button id="bRst">Pulihkan sistem</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rumah pompa</h2>
+        <div class="big"><div><b id="pv">8,2</b> <span>bar</span></div><div><b id="qv">0</b> <span>L/min mengalir</span></div></div>
+        <div class="gauge" id="gauge">
+          <span class="ax" style="left:0">0 bar</span><span class="ax" style="right:0">10</span>
+          <div class="trk"></div>
+          <span class="mk" style="left:55%">diesel<br>5,5</span>
+          <span class="mk up" style="left:65%">elektrik 6,5</span>
+          <span class="mk" style="left:79%">jockey<br>7,2–8,6</span>
+          <div class="pt" id="pt"></div>
+        </div>
+        <ul class="pumps" id="pumps"></ul>
+        <div class="row"><span>Tangki air</span><b id="tkv">250 m³</b></div>
+        <div class="bar"><i id="tkb"></i></div>
+        <div class="btns" style="margin-top:12px"><button id="bStop">Stop pompa utama</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Tanggap darurat</h2>
+        <div class="row"><span>Evakuasi karyawan</span><b id="evv">0 / 146</b></div>
+        <div class="bar ev"><i id="evb"></i></div>
+        <div class="row" style="margin-top:8px"><span>Tim hidran internal</span><b id="tmv">Siaga</b></div>
+        <div class="row"><span>Damkar (113)</span><b id="dkv">Belum dihubungi</b></div>
+        <div class="btns" style="margin-top:12px">
+          <button id="bTm" class="pri">Kerahkan tim hidran</button>
+          <button id="bDk">Panggil damkar 113</button>
+        </div>
+      </div>
+
+      <div class="card flt">
+        <h2>Gangguan</h2>
+        <label><input type="checkbox" id="fPow"> Listrik PLN padam</label>
+        <label><input type="checkbox" id="fDie"> Pompa diesel gagal start</label>
+        <label for="fVal" style="min-height:0;margin-top:6px">Katup zona sprinkler tertutup</label>
+        <select id="fVal"><option value="">Tidak ada, semua terbuka</option></select>
+      </div>
+    </aside>
+  </div>
+
+  <p class="note">Titik setel, kapasitas pompa, waktu respons dan jumlah karyawan adalah contoh untuk simulasi, bukan desain teknik. Desain nyata mengikuti SNI 03-3989, NFPA 13, NFPA 20 dan NFPA 72.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const TANK=250000, STAFF=146;
+const Z=[
+  {id:'gdg',n:'Gudang bahan baku',x:20,y:20,w:300,h:260,sys:'spr',det:'asap',fuel:.055,nb:['prA','kim']},
+  {id:'prA',n:'Produksi A',x:320,y:20,w:330,h:260,sys:'spr',det:'panas',fuel:.045,nb:['gdg','pnl','kan','prB']},
+  {id:'pnl',n:'Ruang panel listrik',x:650,y:20,w:210,h:130,sys:'gas',det:'asap',fuel:.07,nb:['prA','kan']},
+  {id:'kan',n:'Kantor',x:650,y:150,w:210,h:130,sys:'spr',det:'asap',fuel:.035,nb:['pnl','prA','prB']},
+  {id:'kim',n:'Gudang kimia',x:20,y:280,w:300,h:200,sys:'del',det:'panas',fuel:.09,nb:['gdg','prB']},
+  {id:'prB',n:'Produksi B & pengemasan',x:320,y:280,w:540,h:200,sys:'spr',det:'panas',fuel:.05,nb:['prA','kan','kim']}
+];
+const ZM=Object.fromEntries(Z.map(z=>[z.id,z]));
+const SYS={spr:'sprinkler basah',del:'deluge busa',gas:'gas FM-200'};
+Z.forEach(z=>{
+  z.hd=[];
+  if(z.sys==='gas'){z.hd=[[z.x+z.w*.33,z.y+z.h*.55],[z.x+z.w*.67,z.y+z.h*.55]];return}
+  const c=Math.max(2,Math.round(z.w/85)),r=Math.max(2,Math.round(z.h/90));
+  for(let i=0;i<c;i++)for(let j=0;j<r;j++)z.hd.push([z.x+z.w*(i+.5)/c,z.y+34+(z.h-62)*(j+.5)/r]);
+});
+const HYD=[[150,497],[470,497],[790,497]];
+
+const fresh=()=>({t:0,P:8.2,tank:TANK,run:true,sp:1,pj:0,pe:0,pd:0,power:1,dfail:0,dfl:0,dry:0,closed:'',Qs:0,Qd:0,
+  al:{on:0,t0:0,sil:0,gen:0},ev:0,dk:{c:0,eta:0,on:0,z:''},tm:{c:0,eta:0,on:0,z:''},st:0,
+  z:Object.fromEntries(Z.map(z=>[z.id,{f:0,T:30,sm:0,det:0,open:0,rk:[],dl:0,gas:'idle',cd:0,gc:0,dmg:0,wf:0,wa:0,was:0,ox:0,oy:0}])),
+  log:[],tr:[],tl:-9});
+let S;
+
+const fmt=(n,d=0)=>n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const clock=t=>{const s=Math.floor(14*3600+t);return [s/3600%24,s/60%60,s%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':')};
+const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const log=(m,l='')=>{S.log.unshift({t:S.t,m,l});if(S.log.length>80)S.log.pop()};
+
+function ignite(id,x,y){
+  const z=ZM[id],s=S.z[id];if(!z||s.f>0)return;
+  s.f=3;s.was=1;s.ox=x;s.oy=y;
+  const ord=z.hd.map((h,i)=>[i,Math.hypot(h[0]-x,h[1]-y)]).sort((a,b)=>a[1]-b[1]);
+  s.rk=[];ord.forEach((o,r)=>s.rk[o[0]]=r);
+  log(`Api mulai menyala di ${z.n}`,'f');
+}
+function alarm(){
+  if(!S.al.on){S.al={on:1,t0:S.t,sil:0,gen:0};log('Panel MCFA: alarm kebakaran tahap 1','a')}
+  else if(!S.al.gen&&Z.filter(z=>S.z[z.id].det).length>=2)gen('detektor di zona kedua aktif');
+}
+function gen(why){
+  if(!S.al.on)S.al={on:1,t0:S.t,sil:0,gen:0};
+  if(S.al.gen)return;
+  S.al.gen=1;S.al.sil=0;if(!S.ev)S.ev=.01;
+  log(`Alarm umum: evakuasi seluruh pabrik (${why})`,'a');
+}
+const hottest=()=>{let b='',m=0;for(const z of Z){const f=S.z[z.id].f;if(f>m){m=f;b=z.id}}return b};
+
+function step(dt){
+  S.t+=dt;
+  const P=Math.max(0,S.P),sq=Math.sqrt(P);let Qd=8;
+  for(const z of Z){
+    const s=S.z[z.id];
+    let ws=0,wd=0,wt=0,wk=0;
+    if(z.sys==='spr'&&S.closed!==z.id)ws=s.open*80*sq;
+    if(z.sys==='del'&&s.dl)wd=z.hd.length*80*sq;
+    if(S.tm.on&&S.tm.z===z.id)wt=800*Math.min(1,Math.sqrt(P/7));
+    if(S.dk.on&&S.dk.z===z.id)wk=1500;
+    s.wf=ws+wd+wt;Qd+=s.wf;s.wa=ws+wd*1.8+wt+wk;
+    if(s.f>0){
+      const g=z.fuel*s.f*(1-s.f/100)+z.fuel*.3;
+      let sup=s.wa*.0025;
+      if(s.gas==='done'&&s.gc>40)sup+=6;
+      s.f=Math.min(100,s.f+(g-sup)*dt);
+      s.dmg=Math.min(100,s.dmg+s.f/100*dt*.12);
+      if(s.f<=.3){s.f=0;log(`Api di ${z.n} padam`,'ok')}
+      else if(s.f>75)for(const n of z.nb){
+        const q=S.z[n],nz=ZM[n];
+        if(q.f===0&&!(q.gas==='done'&&q.gc>20)&&Math.random()<.012*dt){
+          const cx=Math.max(nz.x+20,Math.min(nz.x+nz.w-20,z.x+z.w/2)),cy=Math.max(nz.y+30,Math.min(nz.y+nz.h-20,z.y+z.h/2));
+          log(`Api menjalar dari ${z.n} ke ${nz.n}`,'f');ignite(n,cx,cy);
+        }
+      }
+    }
+    const tT=30+s.f*6.5;s.T+=(tT-s.T)*Math.min(1,.07*dt);
+    const tS=s.f*1.3;s.sm+=(tS-s.sm)*Math.min(1,(tS>s.sm?.06:.012)*dt);
+    if(s.gc>0)s.gc=Math.max(0,s.gc-dt*.8);
+    if(!s.det&&((z.det==='asap'&&s.sm>6)||(z.det==='panas'&&s.T>57))){
+      s.det=1;log(`Detektor ${z.det} aktif di ${z.n}`,'a');alarm();
+    }
+    if(z.sys==='spr'&&s.T>68){
+      const n=Math.min(z.hd.length,1+Math.floor((s.T-68)/45));
+      if(n>s.open){
+        if(!s.open){
+          log(`Kepala sprinkler pecah di ${z.n} (68 °C)`,'w');
+          if(S.closed===z.id)log(`Air tidak keluar: katup zona ${z.n} tertutup`,'f');
+          else{log(`Saklar aliran: air mengalir di ${z.n}`,'a');alarm();gen('sprinkler mengalir')}
+        }
+        s.open=n;
+      }
+    }
+    if(z.sys==='del'&&s.det&&!s.dl){s.dl=1;log(`Katup deluge busa terbuka di ${z.n}`,'w')}
+    if(z.sys==='gas'&&s.det&&s.gas==='idle'){s.gas='cd';s.cd=30;log(`FM-200 akan dilepas dalam 30 detik, kosongkan ${z.n}`,'w')}
+    if(s.gas==='cd'){s.cd-=dt;if(s.cd<=0){s.gas='done';s.gc=100;log(`Gas FM-200 dilepas ke ${z.n}`,'w')}}
+  }
+  if(S.al.on&&!S.al.gen&&S.t-S.al.t0>120)gen('waktu investigasi 2 menit habis');
+  if(S.ev>0&&S.ev<100){S.ev=Math.min(100,S.ev+dt*100/210);if(S.ev>=100)log(`Semua ${STAFF} karyawan sudah di titik kumpul`,'ok')}
+
+  // pompa
+  const pw=S.power;
+  if(pw&&S.P<7.2)S.pj=1;
+  if(S.pj&&(S.P>8.6||!pw))S.pj=0;
+  if(!S.pe&&pw&&S.P<6.5){S.pe=1;log('Pompa elektrik start otomatis (6,5 bar)','w')}
+  if(S.pe&&!pw){S.pe=0;log('Pompa elektrik berhenti: listrik padam','f')}
+  if(!S.pd&&S.P<5.5){
+    if(S.dfail){if(!S.dfl){S.dfl=1;log('Pompa diesel gagal start','f')}}
+    else{S.pd=1;log('Pompa diesel start otomatis (5,5 bar)','w')}
+  }
+  const cv=(q,ps)=>Math.max(0,q*(1-(S.P/ps)**2));
+  let Qs=0;
+  if(S.tank>0){if(S.pj)Qs+=cv(60,9.5);if(S.pe)Qs+=cv(2500,10);if(S.pd)Qs+=cv(2500,10.5)}
+  else if(!S.dry&&(S.pe||S.pd)){S.dry=1;log('Tangki air habis, pompa berjalan kering','f')}
+  S.P=Math.max(0,Math.min(10,S.P+(Qs-Qd)/60/150*dt));
+  S.tank=Math.max(0,Math.min(TANK,S.tank+(400-Qs)/60*dt));
+  if(S.tank>1000)S.dry=0;
+  S.Qs=Qs;S.Qd=Qd;
+
+  // tim
+  if(S.tm.c&&!S.tm.on){S.tm.eta-=dt;if(S.tm.eta<=0){S.tm.on=1;log('Tim hidran internal tiba dan mulai menyemprot','w')}}
+  if(S.tm.on)S.tm.z=hottest();
+  if(S.dk.c&&!S.dk.on){S.dk.eta-=dt;if(S.dk.eta<=0){S.dk.on=1;log('Damkar tiba dan memasang selang dari mobil tangki','w')}}
+  if(S.dk.on)S.dk.z=hottest();
+
+  // tahap
+  const zs=Object.values(S.z);
+  if(zs.some(s=>s.det))S.st|=2;
+  if(S.al.gen)S.st|=4;
+  if(zs.some(s=>s.wa>0||s.gas==='done'))S.st|=8;
+  if(S.pe||S.pd)S.st|=16;
+  if(zs.some(s=>s.was)&&!zs.some(s=>s.f>0))S.st|=32;else S.st&=~32;
+
+  if(S.t-S.tl>=2){S.tl=S.t;S.tr.push([Math.round(S.t),+S.P.toFixed(2),Math.round(Qd)]);if(S.tr.length>300)S.tr.shift()}
+}
+
+// ---------- gambar denah ----------
+const svg=$('plan');
+const FL='M0 0C-13-4-15-22-4-36C-3-27 2-25 3-31C9-24 15-12 10-3C7 0 3 1 0 0Z';
+const OFF=[[0,0],[-18,6],[17,5],[-8,-14],[10,-12],[-30,-4],[30,-6],[0,14]];
+let h=`<rect width="1000" height="560" fill="var(--yard)"/>
+<rect y="500" width="1000" height="60" fill="var(--road)"/>
+<path d="M0 531H1000" stroke="#ffffffaa" stroke-width="2" stroke-dasharray="18 14"/>
+<text x="500" y="552" text-anchor="middle" font-size="13" fill="#fff">Jalan akses damkar</text>
+<path d="M11 11H869V489H11Z" fill="none" stroke="var(--red)" stroke-width="4"/>
+<path d="M869 100H880" stroke="var(--red)" stroke-width="6"/>`;
+for(const z of Z){
+  h+=`<g class="zn" data-id="${z.id}"><rect id="r-${z.id}" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="var(--fl)" stroke="var(--ink)" stroke-width="3"/>
+  <rect id="g-${z.id}" x="${z.x+2}" y="${z.y+2}" width="${z.w-4}" height="${z.h-4}" fill="var(--gas)" opacity="0"/>`;
+  z.hd.forEach((p,i)=>{h+=`<circle id="w-${z.id}-${i}" class="spr" cx="${p[0]}" cy="${p[1]}" r="22" fill="${z.sys==='del'?'var(--foam)':'var(--blu)'}" style="display:none"/>
+  <circle id="h-${z.id}-${i}" cx="${p[0]}" cy="${p[1]}" r="${z.sys==='gas'?7:5}" fill="var(--mut)" ${z.sys==='gas'?'stroke="var(--ink)"':''}/>`});
+  h+=`<g id="fl-${z.id}">${OFF.map((o,i)=>`<g style="display:none"><g class="fk" style="animation-delay:-${(i*.11).toFixed(2)}s"><path d="${FL}" fill="var(--red)"/><path d="${FL}" transform="translate(0 -1) scale(.55)" fill="var(--yel)"/></g></g>`).join('')}</g>
+  <rect id="s-${z.id}" x="${z.x+2}" y="${z.y+2}" width="${z.w-4}" height="${z.h-4}" fill="#55575a" opacity="0" pointer-events="none"/>
+  <text x="${z.x+12}" y="${z.y+22}" font-size="16" font-weight="700" fill="var(--ink)" pointer-events="none">${z.n}</text>
+  <text x="${z.x+12}" y="${z.y+38}" font-size="13" fill="var(--mut)" pointer-events="none">${SYS[z.sys]}, detektor ${z.det}</text>
+  <text id="k-${z.id}" x="${z.x+12}" y="${z.y+z.h-28}" font-size="14" font-weight="700" fill="var(--redt)" pointer-events="none"></text>
+  <text id="t-${z.id}" x="${z.x+12}" y="${z.y+z.h-10}" font-size="14" font-weight="600" fill="var(--redt)" pointer-events="none"></text>
+  <g pointer-events="none"><circle id="d-${z.id}" cx="${z.x+z.w-20}" cy="${z.y+20}" r="10" fill="var(--pn)" stroke="var(--ink)" stroke-width="2"/><text x="${z.x+z.w-20}" y="${z.y+24.5}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">D</text></g></g>`;
+}
+h+=`<rect x="880" y="20" width="105" height="170" fill="var(--fl)" stroke="var(--ink)" stroke-width="3"/>
+<text x="932" y="42" font-size="15" font-weight="700" text-anchor="middle" fill="var(--ink)">Rumah pompa</text>`;
+[['pj','Jockey'],['pe','Elektrik'],['pd','Diesel']].forEach((p,i)=>{h+=`<rect id="u-${p[0]}" x="892" y="${56+i*42}" width="81" height="32" rx="5" fill="var(--pn)" stroke="var(--ink)" stroke-width="2"/><text id="v-${p[0]}" x="932" y="${77+i*42}" font-size="14" font-weight="600" text-anchor="middle" fill="var(--ink)">${p[1]}</text>`});
+h+=`<rect x="885" y="210" width="95" height="150" rx="8" fill="var(--pn)" stroke="var(--ink)" stroke-width="3"/>
+<rect id="tk" x="888" y="213" width="89" height="144" rx="6" fill="var(--blu)" opacity=".75"/>
+<text x="932" y="378" font-size="14" font-weight="700" text-anchor="middle" fill="var(--ink)">Tangki air</text>
+<text id="tkt" x="932" y="292" font-size="16" font-weight="700" text-anchor="middle" fill="var(--ink)">100%</text>
+<rect x="885" y="400" width="100" height="80" rx="6" fill="var(--run)"/>
+<text x="935" y="430" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">Titik kumpul</text>
+<text id="evt" x="935" y="455" font-size="16" font-weight="700" text-anchor="middle" fill="#fff">0 orang</text>
+<path id="hose" fill="none" stroke="var(--blu)" stroke-width="4" stroke-dasharray="10 6" style="display:none"/>
+<path id="hose2" fill="none" stroke="var(--blu)" stroke-width="5" style="display:none"/>
+<g id="trk" style="display:none"><rect x="-40" y="-14" width="80" height="28" rx="4" fill="var(--red)" stroke="#fff" stroke-width="2"/><rect x="18" y="-10" width="16" height="12" fill="#cfe3f5"/><text x="-10" y="5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">DAMKAR</text></g>`;
+HYD.forEach(p=>{h+=`<g><rect x="${p[0]-6}" y="${p[1]-16}" width="12" height="18" rx="3" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${p[0]}" cy="${p[1]-16}" r="7" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/></g>`});
+svg.innerHTML=h;
+
+// ---------- panel statis ----------
+$('steps').innerHTML=['Siaga','Deteksi','Alarm dan evakuasi','Pemadaman otomatis','Pompa kebakaran jalan','Api padam'].map((s,i)=>`<li id="st${i}">${s}</li>`).join('');
+$('zl').innerHTML=Z.map(z=>`<li><i class="led" id="l-${z.id}"></i><span>${z.n}</span><small id="m-${z.id}">Normal</small></li>`).join('');
+$('fVal').innerHTML+=Z.filter(z=>z.sys==='spr').map(z=>`<option value="${z.id}">${z.n}</option>`).join('');
+const SC=[
+  ['Gudang bahan baku','gdg',0],
+  ['Korsleting panel listrik','pnl',0],
+  ['Gudang kimia','kim',0],
+  ['Produksi A + listrik padam','prA',s=>{s.power=0}],
+  ['Terburuk: katup tertutup, listrik padam, diesel gagal','prB',s=>{s.closed='prB';s.dfail=1;s.power=0}]
+];
+$('sc').innerHTML+=SC.map((c,i)=>`<button data-sc="${i}">${c[0]}</button>`).join('')+'<button data-sc="-1">Kembali siaga</button>';
+
+const syncUI=()=>{$('fPow').checked=!S.power;$('fDie').checked=!!S.dfail;$('fVal').value=S.closed;
+  $('run').textContent=S.run?'Jeda':'Lanjut';
+  document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.sp))};
+
+// ---------- render ----------
+let lastLog='',trN=0;
+function render(){
+  $('clk').textContent=clock(S.t);
+  for(const z of Z){
+    const s=S.z[z.id];
+    $('r-'+z.id).setAttribute('fill',s.f>0?'var(--hot)':'var(--fl)');
+    $('s-'+z.id).setAttribute('opacity',Math.min(.55,s.sm/90).toFixed(2));
+    $('g-'+z.id).setAttribute('opacity',(s.gc/100*.7).toFixed(2));
+    $('d-'+z.id).setAttribute('fill',s.det?'var(--red)':'var(--pn)');
+    const fl=$('fl-'+z.id).children,cnt=s.f>0?Math.ceil(s.f/12.5):0,sc=(.6+s.f/85).toFixed(2);
+    for(let i=0;i<fl.length;i++){
+      if(i<cnt){const o=OFF[i],x=Math.max(z.x+18,Math.min(z.x+z.w-18,s.ox+o[0]*sc)),y=Math.max(z.y+50,Math.min(z.y+z.h-14,s.oy+o[1]*sc+14));
+        fl[i].style.display='';fl[i].setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc})`)}
+      else fl[i].style.display='none';
+    }
+    z.hd.forEach((p,i)=>{
+      const hd=$(`h-${z.id}-${i}`),w=$(`w-${z.id}-${i}`);
+      let open=false,wet=false;
+      if(z.sys==='spr'){open=s.rk.length&&s.rk[i]<s.open;wet=open&&S.closed!==z.id&&S.P>.3}
+      if(z.sys==='del'){open=!!s.dl;wet=open&&S.P>.3}
+      if(z.sys==='gas'){open=s.gas==='done';hd.setAttribute('fill',open?'var(--gas)':'var(--yel)')}
+      else hd.setAttribute('fill',wet?'var(--blu)':open?'var(--yel)':'var(--mut)');
+      w.style.display=wet?'':'none';
+    });
+    const bits=[],kb=[];
+    if(s.f>0||s.T>45)kb.push(`${Math.round(s.T)} °C`);
+    if(z.sys==='spr'&&s.open)bits.push(`${s.open} sprinkler ${S.closed===z.id?'kering':'aktif'}`);
+    if(z.sys==='del'&&s.dl)bits.push('deluge busa aktif');
+    if(z.sys==='gas'){if(s.gas==='cd')bits.push(`gas dilepas dalam ${Math.ceil(s.cd)} dtk`);if(s.gas==='hold')bits.push('pelepasan gas ditahan');if(s.gas==='done'&&s.gc>1)bits.push('FM-200 dilepas')}
+    if(s.dmg>=1)kb.push(`rusak ${Math.round(s.dmg)}%`);
+    $('k-'+z.id).textContent=kb.join(' · ');
+    $('t-'+z.id).textContent=bits.join(' · ');
+    // panel zona
+    const led=$('l-'+z.id),m=$('m-'+z.id);
+    const flt=S.closed===z.id||(z.sys==='gas'&&s.gas==='hold');
+    led.className='led'+(s.det||(s.open&&S.closed!==z.id)?' a':flt?' f':'');
+    m.textContent=s.det?`Alarm detektor ${z.det}`+(s.f===0?', api padam':''):S.closed===z.id?'Gangguan: katup tertutup (tamper)':'Normal';
+  }
+  // pompa di denah
+  const PS=[['pj','Jockey'],['pe','Elektrik'],['pd','Diesel']];
+  const pst=k=>S[k]?'Jalan':k==='pd'&&S.dfl?'Gagal':k!=='pd'&&!S.power?'Tanpa listrik':'Siaga';
+  PS.forEach(([k,n])=>{const st=pst(k);$('u-'+k).setAttribute('fill',st==='Jalan'?'var(--run)':st==='Siaga'?'var(--pn)':'var(--yel)');$('v-'+k).setAttribute('fill',st==='Jalan'?'#fff':'var(--ink)')});
+  $('pumps').innerHTML=PS.map(([k,n])=>{const st=pst(k);return `<li class="${st==='Jalan'?'r':st==='Siaga'?'':'x'}"><span>Pompa ${n.toLowerCase()}</span><b>${st}</b></li>`}).join('');
+  $('pv').textContent=fmt(S.P,1);$('qv').textContent=fmt(Math.max(0,Math.round(S.Qd-8)));
+  $('pt').style.left=(S.P*10)+'%';
+  const tp=S.tank/TANK;
+  $('tkv').textContent=`${fmt(S.tank/1000)} m³ (${Math.round(tp*100)}%)`;$('tkb').style.width=tp*100+'%';
+  $('tk').setAttribute('y',213+144*(1-tp));$('tk').setAttribute('height',144*tp);$('tkt').textContent=Math.round(tp*100)+'%';
+  // alarm
+  const pill=$('pill');
+  pill.textContent=!S.al.on?'Normal':(S.al.gen?'Alarm umum':'Alarm tahap 1')+(S.al.sil?', dibisukan':'');
+  pill.className='pill'+(S.al.on?' a':'');
+  $('mcfa').classList.toggle('buzz',!!(S.al.on&&!S.al.sil));
+  const gz=Object.values(S.z).find(s=>s.gas==='cd'||s.gas==='hold');
+  $('bGas').disabled=!gz;$('bGas').textContent=gz&&gz.gas==='hold'?'Lepas gas sekarang':'Tahan pelepasan gas';
+  $('bSil').disabled=!S.al.on||!!S.al.sil;$('bGen').disabled=!!S.al.gen;
+  // tanggap
+  const ppl=Math.floor(STAFF*S.ev/100);
+  $('evv').textContent=`${ppl} / ${STAFF}`;$('evb').style.width=S.ev+'%';$('evt').textContent=ppl+' orang';
+  $('tmv').textContent=!S.tm.c?'Siaga':!S.tm.on?`Menuju lokasi, ${mmss(S.tm.eta)}`:S.tm.z?`Menyemprot ${ZM[S.tm.z].n}`:'Di lokasi, siaga';
+  $('dkv').textContent=!S.dk.c?'Belum dihubungi':!S.dk.on?`Dalam perjalanan, ${mmss(S.dk.eta)}`:S.dk.z?`Memadamkan ${ZM[S.dk.z].n}`:'Di lokasi, pendinginan';
+  $('bTm').disabled=!!S.tm.c;$('bDk').disabled=!!S.dk.c;
+  // selang dan truk
+  const hose=$('hose');
+  if(S.tm.on&&S.tm.z){const z=ZM[S.tm.z],cx=z.x+z.w/2,cy=z.y+z.h/2,hy=HYD.reduce((a,b)=>Math.hypot(b[0]-cx,b[1]-cy)<Math.hypot(a[0]-cx,a[1]-cy)?b:a);
+    hose.setAttribute('d',`M${hy[0]} ${hy[1]-16}Q${(hy[0]+cx)/2} ${hy[1]-30} ${cx} ${cy+30}`);hose.style.display=''}else hose.style.display='none';
+  const trk=$('trk'),h2=$('hose2');
+  if(S.dk.on){const z=ZM[S.dk.z||'prB'],tx=Math.max(60,Math.min(820,z.x+z.w/2));trk.style.display='';trk.setAttribute('transform',`translate(${tx} 516)`);
+    if(S.dk.z){h2.setAttribute('d',`M${tx-20} 502C${tx-20} 470 ${z.x+z.w/2+20} ${z.y+z.h/2+60} ${z.x+z.w/2+20} ${z.y+z.h/2+10}`);h2.style.display=''}else h2.style.display='none'}
+  else{trk.style.display='none';h2.style.display='none'}
+  // tahap
+  for(let i=0;i<6;i++){const li=$('st'+i),on=i===0?true:!!(S.st&(1<<i));li.className=on?'ok':''}
+  let cur=0;for(let i=5;i>=0;i--)if(i===0||S.st&(1<<i)){cur=i;break}
+  $('st'+cur).className='now';
+  // log
+  const key=S.log.length+':'+(S.log[0]?.t??'');
+  if(key!==lastLog){lastLog=key;
+    $('lg').innerHTML=S.log.length?S.log.map(e=>`<li><time>${clock(e.t)}</time><span class="${e.l}">${e.m}</span></li>`).join(''):'<li><time>'+clock(0)+'</time><span>Sistem siaga. Tekanan dijaga pompa jockey.</span></li>'}
+  if(++trN%3===0)drawTrend();
+}
+
+function drawTrend(){
+  const el=$('tr'),W=el.clientWidth||600,H=240,L=34,R=52,T=12,B=24;
+  const d=S.tr,cs=getComputedStyle(document.body);
+  if(d.length<2){el.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mut)">Data terkumpul tiap 2 detik simulasi…</text>`;return}
+  const t0=d[0][0],t1=Math.max(d[d.length-1][0],t0+60),qm=Math.max(3000,...d.map(r=>r[2]));
+  const X=t=>L+(W-L-R)*(t-t0)/(t1-t0),YP=p=>T+(H-T-B)*(1-p/10),YQ=q=>T+(H-T-B)*(1-q/qm);
+  const pl=d.map(r=>`${X(r[0]).toFixed(1)},${YP(r[1]).toFixed(1)}`).join(' ');
+  const ql=d.map(r=>`${X(r[0]).toFixed(1)},${YQ(r[2]).toFixed(1)}`).join(' ');
+  let g='';
+  [0,5,10].forEach(p=>{g+=`<line x1="${L}" x2="${W-R}" y1="${YP(p)}" y2="${YP(p)}" stroke="var(--ln)"/><text x="${L-6}" y="${YP(p)+4}" font-size="13" text-anchor="end" fill="var(--mut)">${p}</text>`});
+  g+=`<text x="${W-R+6}" y="${YQ(qm)+4}" font-size="13" fill="var(--mut)">${fmt(qm)}</text><text x="${W-R+6}" y="${YQ(0)+4}" font-size="13" fill="var(--mut)">0</text>`;
+  g+=`<text x="${L}" y="${H-6}" font-size="13" fill="var(--mut)">${clock(t0)}</text><text x="${W-R}" y="${H-6}" font-size="13" text-anchor="end" fill="var(--mut)">bar kiri, L/min kanan</text>`;
+  g+=`<polyline points="${ql}" fill="none" stroke="var(--blu)" stroke-width="2.5"/><polyline points="${pl}" fill="none" stroke="var(--red)" stroke-width="3"/>`;
+  const lp=d[d.length-1];
+  g+=`<text x="${Math.min(X(lp[0])+4,W-R-60)}" y="${Math.max(T+12,YP(lp[1])-6)}" font-size="13" font-weight="700" fill="var(--redt)">Tekanan</text>`;
+  g+=`<text x="${Math.min(X(lp[0])+4,W-R-50)}" y="${Math.abs(YQ(lp[2])-YP(lp[1]))<18?YQ(lp[2])-24:Math.min(H-B-4,YQ(lp[2])-6)}" font-size="13" font-weight="700" fill="var(--blu)">Aliran</text>`;
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>S&&drawTrend());ro.observe($('tr'));
+
+// ---------- kejadian ----------
+svg.addEventListener('click',e=>{
+  const g=e.target.closest('.zn');if(!g)return;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  ignite(g.dataset.id,p.x,p.y);render();
+});
+document.querySelector('.ctl').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='run')S.run=!S.run;else S.sp=+b.dataset.sp;syncUI();
+});
+$('sc').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.sc,sp=S.sp;S=fresh();S.sp=sp;
+  if(i<0){log('Sistem dikembalikan ke kondisi siaga','ok')}
+  else{const c=SC[i],z=ZM[c[1]];if(c[2])c[2](S);log(`Skenario dimulai: ${c[0]}`);
+    if(!S.power)log('Listrik PLN padam, panel MCFA pakai baterai','f');
+    if(S.dfail)log('Gangguan: pompa diesel tidak bisa start','f');
+    if(S.closed)log(`Supervisi: katup zona ${ZM[S.closed].n} tertutup`,'f');
+    ignite(c[1],z.x+z.w*.45,z.y+z.h*.6)}
+  lastLog='';syncUI();render();drawTrend();
+});
+$('bSil').onclick=()=>{S.al.sil=1;log('Alarm dibisukan oleh operator')};
+$('bGen').onclick=()=>gen('tombol manual operator');
+$('bGas').onclick=()=>{for(const z of Z){const s=S.z[z.id];
+  if(s.gas==='cd'){s.gas='hold';log(`Pelepasan gas di ${z.n} ditahan (abort)`,'w')}
+  else if(s.gas==='hold'){s.gas='done';s.gc=100;log(`Gas FM-200 dilepas manual ke ${z.n}`,'w')}}};
+$('bRst').onclick=()=>{
+  if(Object.values(S.z).some(s=>s.f>0)){log('Tidak bisa dipulihkan: api masih menyala','f');return}
+  for(const z of Z){const s=S.z[z.id];Object.assign(s,{det:0,open:0,rk:[],dl:0,gas:'idle',cd:0,gc:0,sm:0,T:30,was:0})}
+  S.al={on:0,t0:0,sil:0,gen:0};S.ev=0;S.tm={c:0,eta:0,on:0,z:''};S.dk={c:0,eta:0,on:0,z:''};S.st=0;
+  log('Sistem dipulihkan: kepala sprinkler diganti, tabung gas diisi, panel normal','ok');
+  if(S.pe||S.pd)log('Pompa utama masih jalan, hentikan manual','w');
+};
+$('bStop').onclick=()=>{if(!S.pe&&!S.pd)return;S.pe=0;S.pd=0;log('Pompa utama dihentikan manual oleh operator','w')};
+$('bTm').onclick=()=>{S.tm={c:1,eta:90,on:0,z:''};log('Tim hidran internal dikerahkan, tiba sekitar 1,5 menit')};
+$('bDk').onclick=()=>{S.dk={c:1,eta:480,on:0,z:''};log('Damkar dihubungi lewat 113, perkiraan tiba 8 menit')};
+$('fPow').onchange=e=>{S.power=e.target.checked?0:1;log(S.power?'Listrik PLN kembali normal':'Listrik PLN padam, panel MCFA pakai baterai',S.power?'ok':'f')};
+$('fDie').onchange=e=>{S.dfail=e.target.checked?1:0;S.dfl=0;log(S.dfail?'Gangguan: pompa diesel tidak bisa start':'Pompa diesel diperbaiki',S.dfail?'f':'ok')};
+$('fVal').onchange=e=>{const v=e.target.value;if(S.closed)log(`Katup zona ${ZM[S.closed].n} dibuka kembali`,'ok');S.closed=v;if(v)log(`Supervisi: katup zona ${ZM[v].n} tertutup`,'f')};
+
+// ---------- loop ----------
+let last=performance.now(),acc=0,rt=0;
+function frame(now){
+  const d=Math.min(.25,(now-last)/1000);last=now;
+  if(S.run){acc+=d*S.sp;let n=0;while(acc>=.1&&n<500){step(.1);acc-=.1;n++}}
+  rt+=d;if(rt>=.1){rt=0;render()}
+  requestAnimationFrame(frame);
+}
+function start(d){
+  S=d&&d.z&&d.al?d:fresh();
+  window.claude?.hot?.snapshot?.(()=>S);
+  syncUI();render();drawTrend();requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
