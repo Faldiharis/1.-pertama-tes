@@ -8,8 +8,8 @@ const Suara = (() => {
   if (typeof document === 'undefined') return;
   const HENING = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
   const el = new Audio(); let nomor = 0, terbuka = 0, tunda = null, url, indeks; const berkas = {};
-  const ambilIndeks = () => indeks ||= fetch('suara/indeks.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { indeks = null; return null; });
-  const ambil = g => berkas[g] ||= fetch(`suara/${g}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(e => { delete berkas[g]; throw e; });
+  const ambilIndeks = () => indeks ||= fetch('suara/indeks.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject()).catch(() => { indeks = null; return null; });
+  const ambil = g => berkas[g] ||= fetch(`suara/${g}.mp3`, { cache: 'no-cache' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(e => { delete berkas[g]; throw e; });
   const perangkat = b => { try { speechSynthesis.cancel(); for (const [l, s] of b) { const u = new SpeechSynthesisUtterance(s), v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(l)); u.lang = l === 'en' ? 'en-US' : 'id-ID'; u.rate = .9; if (v) u.voice = v; speechSynthesis.speak(u); } } catch {} };
   const putar = src => { el.src = src; return el.play().then(() => { terbuka = 1; tunda = null; dispatchEvent(new CustomEvent('suara', { detail: 1 })); }); };
   // Browser HP hanya mengizinkan suara setelah ada ketukan, jadi pemutar dibuka pada ketukan pertama.
